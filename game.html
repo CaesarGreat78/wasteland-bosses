@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Пустошь: Боссы</title>
+    <style>
+        body {
+            background: radial-gradient(circle at top, #2a1a1a 0%, #1a1a1a 70%);
+            color: #e0e0e0;
+            font-family: Arial, sans-serif;
+            text-align: center;
+            padding: 20px;
+            margin: 0;
+            min-height: 100vh;
+        }
+        h1 {
+            color: #ff6b35;
+            text-shadow: 0 0 15px #ff6b35;
+            letter-spacing: 2px;
+        }
+        #boss {
+            background: linear-gradient(145deg, #2a2a2a, #1f1f1f);
+            border: 2px solid #ff6b35;
+            border-radius: 12px;
+            padding: 15px;
+            margin: 20px auto;
+            max-width: 400px;
+            box-shadow: 0 0 20px rgba(255, 107, 53, 0.2);
+        }
+        #boss h2 {
+            margin: 0 0 10px 0;
+            color: #ff6b35;
+        }
+        #boss-img-container {
+            width: 200px;
+            height: 200px;
+            margin: 10px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        #boss-img {
+            max-width: 100%;
+            max-height: 100%;
+            border-radius: 10px;
+            transition: transform 0.1s;
+            box-shadow: 0 0 15px rgba(255, 107, 53, 0.3);
+        }
+        #boss-img.hit {
+            animation: hit 0.2s;
+        }
+        #boss-emoji {
+            font-size: 64px;
+            margin: 10px 0;
+            display: inline-block;
+            transition: transform 0.1s;
+        }
+        #boss-emoji.hit {
+            animation: hit 0.2s;
+        }
+        @keyframes hit {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+        #boss-hp-bar {
+            background: #444;
+            height: 20px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 10px 0;
+            box-shadow: inset 0 0 5px #000;
+        }
+        #boss-hp-fill {
+            background: linear-gradient(90deg, #ff3333, #ff6b35);
+            height: 100%;
+            width: 100%;
+            transition: width 0.2s;
+        }
+        #click-btn {
+            background: linear-gradient(145deg, #ff6b35, #d94f1a);
+            color: #1a1a1a;
+            border: none;
+            padding: 20px 40px;
+            font-size: 20px;
+            font-weight: bold;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.1s, box-shadow 0.2s, background 0.2s;
+            margin: 10px;
+            box-shadow: 0 4px 0 #8a2e0a;
+        }
+        #click-btn:hover {
+            background: linear-gradient(145deg, #ff7f50, #e85a20);
+            box-shadow: 0 4px 0 #8a2e0a, 0 0 15px rgba(255, 107, 53, 0.5);
+            transform: translateY(-2px);
+        }
+        #click-btn:active {
+            transform: translateY(2px) scale(0.98);
+            box-shadow: 0 2px 0 #8a2e0a;
+        }
+        #sound-btn {
+            background: #2a2a2a;
+            color: #e0e0e0;
+            border: 1px solid #444;
+            padding: 10px 20px;
+            font-size: 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 10px;
+            transition: background 0.2s, border-color 0.2s;
+        }
+        #sound-btn:hover {
+            background: #3a3a3a;
+            border-color: #ff6b35;
+        }
+        #upgrades {
+            margin-top: 30px;
+        }
+        .upgrade {
+            background: linear-gradient(145deg, #2a2a2a, #222);
+            border: 1px solid #444;
+            border-radius: 8px;
+            padding: 10px;
+            margin: 10px auto;
+            max-width: 300px;
+            cursor: pointer;
+            transition: background 0.2s, border-color 0.2s, transform 0.1s;
+        }
+        .upgrade:hover {
+            background: linear-gradient(145deg, #3a3a3a, #2a2a2a);
+            border-color: #ff6b35;
+            transform: translateY(-2px);
+        }
+        .upgrade:active {
+            transform: translateY(0);
+        }
+        #resources {
+            font-size: 20px;
+            margin: 15px 0;
+        }
+        #crit-indicator {
+            color: #ffd700;
+            font-weight: bold;
+            font-size: 18px;
+            height: 25px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        #crit-indicator.show {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <h1>Пустошь: Боссы</h1>
+    
+    <div id="resources">Хлам: <span id="scrap">0</span></div>
+    
+    <div id="boss">
+        <div id="boss-img-container">
+            <img id="boss-img" src="" alt="Босс" style="display: none;">
+            <div id="boss-emoji">👹</div>
+        </div>
+        <h2><span id="boss-name">Падший Страж</span> — Уровень <span id="boss-level">1</span></h2>
+        <div id="boss-hp-bar">
+            <div id="boss-hp-fill"></div>
+        </div>
+        <p>HP: <span id="boss-hp">100</span> / <span id="boss-max-hp">100</span></p>
+        <div id="crit-indicator">КРИТ! x2</div>
+    </div>
+    
+    <button id="click-btn">Атаковать!</button>
+    <button id="sound-btn">Звук: ВКЛ</button>
+    
+    <div id="upgrades">
+        <h2>Улучшения</h2>
+        <div id="upgrade-list"></div>
+    </div>
+
+    <script>
+        let scrap = 0;
+        let bossHp = 100;
+        let bossMaxHp = 100;
+        let bossLevel = 1;
+        let clickDamage = 10;
+        let clickDamageCost = 20;
+        let multiClick = 1;
+        let multiClickCost = 50;
+        let autoDamage = 0;
+        let autoDamageCost = 100;
+        let critChance = 0.1;
+        let critChanceCost = 150;
+        let soundEnabled = true;
+
+        const bossNames = [
+            "Падший Страж",
+            "Безумный Чародей",
+            "Некро-Жрец Пустоши",
+            "Древний Дракон",
+            "Владыка Пустоши"
+        ];
+        const bossEmojis = ["👹", "🐺", "👾", "🤖", "👑"];
+        const bossImages = ["boss1.jpeg", "boss2.jpeg", "boss3.jpeg", "boss4.jpeg", null];
+
+        const scrapEl = document.getElementById("scrap");
+        const clickBtn = document.getElementById("click-btn");
+        const soundBtn = document.getElementById("sound-btn");
+        const upgradeList = document.getElementById("upgrade-list");
+        const bossHpEl = document.getElementById("boss-hp");
+        const bossMaxHpEl = document.getElementById("boss-max-hp");
+        const bossLevelEl = document.getElementById("boss-level");
+        const bossHpFill = document.getElementById("boss-hp-fill");
+        const bossNameEl = document.getElementById("boss-name");
+        const bossEmojiEl = document.getElementById("boss-emoji");
+        const bossImgEl = document.getElementById("boss-img");
+        const critIndicator = document.getElementById("crit-indicator");
+
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playHitSound() {
+            if (!soundEnabled) return;
+            const oscillator = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            oscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            oscillator.frequency.value = 200;
+            oscillator.type = "square";
+            gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.1);
+            oscillator.start();
+            oscillator.stop(audioCtx.currentTime + 0.1);
+        }
+
+        function saveGame() {
+            const data = {
+                scrap, bossHp, bossMaxHp, bossLevel,
+                clickDamage, clickDamageCost,
+                multiClick, multiClickCost,
+                autoDamage, autoDamageCost,
+                critChance, critChanceCost,
+                soundEnabled
+            };
+            localStorage.setItem("wastelandSave", JSON.stringify(data));
+        }
+
+        function loadGame() {
+            const saved = localStorage.getItem("wastelandSave");
+            if (saved) {
+                const data = JSON.parse(saved);
+                scrap = data.scrap ?? 0;
+                bossHp = data.bossHp ?? 100;
+                bossMaxHp = data.bossMaxHp ?? 100;
+                bossLevel = data.bossLevel ?? 1;
+                clickDamage = data.clickDamage ?? 10;
+                clickDamageCost = data.clickDamageCost ?? 20;
+                multiClick = data.multiClick ?? 1;
+                multiClickCost = data.multiClickCost ?? 50;
+                autoDamage = data.autoDamage ?? 0;
+                autoDamageCost = data.autoDamageCost ?? 100;
+                critChance = data.critChance ?? 0.1;
+                critChanceCost = data.critChanceCost ?? 150;
+                soundEnabled = data.soundEnabled ?? true;
+            }
+        }
+
+        function updateUI() {
+            scrapEl.textContent = scrap;
+            bossHpEl.textContent = Math.max(0, bossHp);
+            bossMaxHpEl.textContent = bossMaxHp;
+            bossLevelEl.textContent = bossLevel;
+            bossNameEl.textContent = bossNames[(bossLevel - 1) % bossNames.length];
+            const idx = (bossLevel - 1) % bossImages.length;
+            const imgSrc = bossImages[idx];
+            if (imgSrc) {
+                bossImgEl.src = imgSrc;
+                bossImgEl.style.display = "block";
+                bossEmojiEl.style.display = "none";
+            } else {
+                bossImgEl.style.display = "none";
+                bossEmojiEl.style.display = "inline-block";
+                bossEmojiEl.textContent = bossEmojis[(bossLevel - 1) % bossEmojis.length];
+            }
+            const hpPercent = (bossHp / bossMaxHp) * 100;
+            bossHpFill.style.width = Math.max(0, hpPercent) + "%";
+            soundBtn.textContent = soundEnabled ? "Звук: ВКЛ" : "Звук: ВЫКЛ";
+        }
+
+        function renderUpgrades() {
+            upgradeList.innerHTML = `
+                <div class="upgrade" id="upgrade-damage">
+                    +10 к урону (цена: ${clickDamageCost} хлама)
+                </div>
+                <div class="upgrade" id="upgrade-multi">
+                    +1 к мультиклику (цена: ${multiClickCost} хлама)
+                </div>
+                <div class="upgrade" id="upgrade-auto">
+                    +5 к автоурону в секунду (цена: ${autoDamageCost} хлама)
+                </div>
+                <div class="upgrade" id="upgrade-crit">
+                    +5% к шансу крита (цена: ${critChanceCost} хлама)
+                </div>
+            `;
+
+            document.getElementById("upgrade-damage").addEventListener("click", () => {
+                if (scrap >= clickDamageCost) {
+                    scrap -= clickDamageCost;
+                    clickDamage += 10;
+                    clickDamageCost = Math.floor(clickDamageCost * 1.5);
+                    updateUI(); renderUpgrades(); saveGame();
+                } else alert("Не хватает хлама!");
+            });
+
+            document.getElementById("upgrade-multi").addEventListener("click", () => {
+                if (scrap >= multiClickCost) {
+                    scrap -= multiClickCost;
+                    multiClick += 1;
+                    multiClickCost = Math.floor(multiClickCost * 1.5);
+                    updateUI(); renderUpgrades(); saveGame();
+                } else alert("Не хватает хлама!");
+            });
+
+            document.getElementById("upgrade-auto").addEventListener("click", () => {
+                if (scrap >= autoDamageCost) {
+                    scrap -= autoDamageCost;
+                    autoDamage += 5;
+                    autoDamageCost = Math.floor(autoDamageCost * 1.5);
+                    updateUI(); renderUpgrades(); saveGame();
+                } else alert("Не хватает хлама!");
+            });
+
+            document.getElementById("upgrade-crit").addEventListener("click", () => {
+                if (scrap >= critChanceCost) {
+                    scrap -= critChanceCost;
+                    critChance += 0.05;
+                    critChanceCost = Math.floor(critChanceCost * 1.5);
+                    updateUI(); renderUpgrades(); saveGame();
+                } else alert("Не хватает хлама!");
+            });
+        }
+
+        soundBtn.addEventListener("click", () => {
+            soundEnabled = !soundEnabled;
+            soundBtn.textContent = soundEnabled ? "Звук: ВКЛ" : "Звук: ВЫКЛ";
+            saveGame();
+        });
+
+        clickBtn.addEventListener("click", () => {
+            playHitSound();
+            if (bossImgEl.style.display !== "none") {
+                bossImgEl.classList.add("hit");
+                setTimeout(() => bossImgEl.classList.remove("hit"), 200);
+            } else {
+                bossEmojiEl.classList.add("hit");
+                setTimeout(() => bossEmojiEl.classList.remove("hit"), 200);
+            }
+
+            let totalDamage = 0;
+            let isCrit = false;
+            for (let i = 0; i < multiClick; i++) {
+                let dmg = clickDamage;
+                if (Math.random() < critChance) {
+                    dmg *= 2;
+                    isCrit = true;
+                }
+                totalDamage += dmg;
+            }
+
+            if (isCrit) {
+                critIndicator.classList.add("show");
+                setTimeout(() => critIndicator.classList.remove("show"), 500);
+            }
+
+            bossHp -= totalDamage;
+
+            if (bossHp <= 0) {
+                scrap += 50 * bossLevel;
+                bossLevel += 1;
+                bossMaxHp = Math.floor(bossMaxHp * 1.5);
+                bossHp = bossMaxHp;
+                alert("Босс побеждён! Получено " + (50 * (bossLevel - 1)) + " хлама!");
+            }
+            updateUI();
+            saveGame();
+        });
+
+        setInterval(() => {
+            if (autoDamage > 0) {
+                bossHp -= autoDamage;
+                if (bossHp <= 0) {
+                    scrap += 50 * bossLevel;
+                    bossLevel += 1;
+                    bossMaxHp = Math.floor(bossMaxHp * 1.5);
+                    bossHp = bossMaxHp;
+                }
+                updateUI();
+                saveGame();
+            }
+        }, 1000);
+
+        loadGame();
+        renderUpgrades();
+        updateUI();
+    </script>
+</body>
+</html>
